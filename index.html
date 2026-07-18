@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Praziquantel Dose Atlas — เครื่องคำนวณขนาดยาพราซิควอนเทล</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Thai:wght@500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#132119;
+    --ink-2:#1b2e23;
+    --parchment:#f1e8d0;
+    --parchment-2:#e7dab7;
+    --moss:#4f7358;
+    --moss-dark:#365040;
+    --rust:#c1652f;
+    --rust-dark:#9c4c22;
+    --line:#c8b98a;
+    --text-dark:#20291f;
+    --text-mute:#5b6a56;
+    --cream:#f8f3e4;
+    --radius:14px;
+    --serif:'Noto Serif Thai', serif;
+    --sans:'Noto Sans Thai', sans-serif;
+    --mono:'IBM Plex Mono', monospace;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--ink);
+    color:var(--cream);
+    font-family:var(--sans);
+    line-height:1.6;
+    background-image:
+      radial-gradient(ellipse at 15% -10%, rgba(79,115,88,0.35), transparent 55%),
+      radial-gradient(ellipse at 100% 0%, rgba(193,101,47,0.12), transparent 45%);
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:0.001ms !important; transition-duration:0.001ms !important;}
+  }
+
+  /* ---------- top notice ---------- */
+  .notice{
+    background:var(--rust);
+    color:var(--cream);
+    font-size:13.5px;
+    text-align:center;
+    padding:9px 16px;
+    letter-spacing:0.2px;
+    font-weight:600;
+  }
+
+  /* ---------- header / hero ---------- */
+  header.hero{
+    max-width:1040px;
+    margin:0 auto;
+    padding:64px 24px 40px;
+    position:relative;
+  }
+  .eyebrow{
+    font-family:var(--mono);
+    font-size:12.5px;
+    letter-spacing:0.16em;
+    text-transform:uppercase;
+    color:#a9c2ab;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-bottom:18px;
+  }
+  .eyebrow::before{
+    content:"";
+    width:26px;height:1px;background:#a9c2ab;
+    display:inline-block;
+  }
+  h1{
+    font-family:var(--serif);
+    font-weight:700;
+    font-size:clamp(34px,5.4vw,58px);
+    line-height:1.15;
+    margin:0 0 18px;
+    color:var(--cream);
+    max-width:15ch;
+  }
+  h1 em{
+    font-style:normal;
+    color:var(--rust);
+    position:relative;
+  }
+  .hero p.lede{
+    font-size:17px;
+    color:#cfe0cf;
+    max-width:56ch;
+    margin:0 0 8px;
+  }
+  .hero-figure{
+    position:absolute;
+    right:16px;
+    top:36px;
+    width:150px;
+    height:150px;
+    opacity:0.9;
+    color:#345a3d;
+  }
+  @media (max-width:760px){ .hero-figure{ display:none; } }
+
+  /* ---------- section shell ---------- */
+  section{
+    max-width:1040px;
+    margin:0 auto;
+    padding:8px 24px 56px;
+  }
+  .panel{
+    background:var(--parchment);
+    color:var(--text-dark);
+    border-radius:var(--radius);
+    padding:32px clamp(20px,4vw,40px);
+    box-shadow:0 20px 45px -20px rgba(0,0,0,0.5);
+    border:1px solid var(--parchment-2);
+  }
+  .panel + .panel{ margin-top:22px; }
+  .kicker{
+    font-family:var(--mono);
+    font-size:12px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--moss-dark);
+    font-weight:600;
+    margin-bottom:6px;
+    display:block;
+  }
+  h2{
+    font-family:var(--serif);
+    font-size:24px;
+    margin:0 0 4px;
+    color:var(--ink);
+  }
+  .section-sub{
+    color:var(--text-mute);
+    font-size:14.5px;
+    margin:0 0 26px;
+  }
+
+  /* ---------- weight input ---------- */
+  .weight-row{
+    display:flex;
+    align-items:center;
+    gap:28px;
+    flex-wrap:wrap;
+  }
+  .weight-readout{
+    font-family:var(--mono);
+    font-weight:600;
+    font-size:44px;
+    color:var(--ink);
+    min-width:150px;
+    display:flex;
+    align-items:baseline;
+    gap:6px;
+  }
+  .weight-readout span.unit{
+    font-size:16px;
+    color:var(--text-mute);
+    font-family:var(--sans);
+    font-weight:500;
+  }
+  .weight-controls{
+    flex:1;
+    min-width:240px;
+  }
+  input[type=range]{
+    -webkit-appearance:none;
+    width:100%;
+    height:6px;
+    border-radius:4px;
+    background:linear-gradient(90deg, var(--moss), var(--rust));
+    outline:none;
+    margin:12px 0 6px;
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;
+    width:22px;height:22px;
+    border-radius:50%;
+    background:var(--cream);
+    border:3px solid var(--moss-dark);
+    cursor:pointer;
+    box-shadow:0 2px 6px rgba(0,0,0,0.35);
+  }
+  input[type=range]::-moz-range-thumb{
+    width:22px;height:22px;
+    border-radius:50%;
+    background:var(--cream);
+    border:3px solid var(--moss-dark);
+    cursor:pointer;
+  }
+  .weight-scale{
+    display:flex;
+    justify-content:space-between;
+    font-family:var(--mono);
+    font-size:11px;
+    color:var(--text-mute);
+  }
+  .weight-number{
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .weight-number button{
+    width:34px;height:34px;
+    border-radius:8px;
+    border:1px solid var(--line);
+    background:var(--cream);
+    color:var(--moss-dark);
+    font-family:var(--mono);
+    font-size:18px;
+    cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .weight-number button:hover{ background:var(--moss); color:var(--cream); }
+  .weight-number input{
+    width:74px;
+    text-align:center;
+    font-family:var(--mono);
+    font-size:15px;
+    padding:8px 4px;
+    border-radius:8px;
+    border:1px solid var(--line);
+    background:var(--cream);
+    color:var(--text-dark);
+  }
+  .child-warning{
+    display:none;
+    margin-top:16px;
+    background:#fbe9d8;
+    border:1px solid var(--rust);
+    color:var(--rust-dark);
+    padding:10px 14px;
+    border-radius:10px;
+    font-size:13.5px;
+  }
+  .child-warning.show{ display:block; }
+
+  /* ---------- specimen grid ---------- */
+  .plate-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(210px,1fr));
+    gap:14px;
+  }
+  .plate{
+    text-align:left;
+    background:var(--cream);
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:18px 16px 16px;
+    cursor:pointer;
+    position:relative;
+    transition:transform .15s ease, box-shadow .15s ease, border-color .15s ease;
+    font-family:var(--sans);
+    color:var(--text-dark);
+  }
+  .plate:hover{ transform:translateY(-3px); box-shadow:0 10px 22px -12px rgba(20,40,25,0.4); }
+  .plate.active{
+    border-color:var(--moss-dark);
+    background:#eaf1e7;
+    box-shadow:0 0 0 2px var(--moss-dark) inset;
+  }
+  .plate.locked{ opacity:0.72; cursor:pointer; }
+  .plate-num{
+    font-family:var(--mono);
+    font-size:11px;
+    color:var(--text-mute);
+    letter-spacing:0.08em;
+  }
+  .plate-icon{
+    width:56px;height:56px;
+    color:var(--moss-dark);
+    margin:8px 0 10px;
+  }
+  .plate.active .plate-icon{ color:var(--rust); }
+  .plate-name{
+    font-weight:700;
+    font-size:15.5px;
+    margin:0 0 3px;
+    line-height:1.3;
+  }
+  .plate-latin{
+    font-style:italic;
+    font-size:12.5px;
+    color:var(--text-mute);
+    line-height:1.35;
+  }
+  .plate-tag{
+    display:inline-block;
+    margin-top:10px;
+    font-family:var(--mono);
+    font-size:10.5px;
+    letter-spacing:0.06em;
+    text-transform:uppercase;
+    background:var(--moss);
+    color:var(--cream);
+    padding:3px 8px;
+    border-radius:20px;
+  }
+  .plate.locked .plate-tag{ background:var(--rust); }
+
+  /* ---------- result ---------- */
+  .result{
+    display:none;
+  }
+  .result.show{ display:block; animation:rise .35s ease; }
+  @keyframes rise{ from{opacity:0; transform:translateY(8px);} to{opacity:1; transform:translateY(0);} }
+
+  .result-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    flex-wrap:wrap;
+    gap:10px;
+    border-bottom:1px dashed var(--line);
+    padding-bottom:16px;
+    margin-bottom:20px;
+  }
+  .result-head h3{
+    font-family:var(--serif);
+    font-size:21px;
+    margin:0 0 2px;
+    color:var(--ink);
+  }
+  .result-head .lat{ font-style:italic; color:var(--text-mute); font-size:13px; }
+  .regimen-chip{
+    font-family:var(--mono);
+    font-size:11.5px;
+    background:var(--ink);
+    color:var(--cream);
+    padding:6px 12px;
+    border-radius:20px;
+    white-space:nowrap;
+  }
+
+  .stat-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+    gap:14px;
+    margin-bottom:22px;
+  }
+  .stat{
+    background:var(--cream);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:14px 16px;
+  }
+  .stat .label{
+    font-family:var(--mono);
+    font-size:10.5px;
+    letter-spacing:0.06em;
+    text-transform:uppercase;
+    color:var(--text-mute);
+    display:block;
+    margin-bottom:6px;
+  }
+  .stat .value{
+    font-family:var(--mono);
+    font-weight:600;
+    font-size:24px;
+    color:var(--ink);
+  }
+  .stat .value small{ font-size:13px; font-weight:500; color:var(--text-mute); font-family:var(--sans); }
+
+  .pill-visual{
+    display:flex;
+    align-items:center;
+    gap:16px;
+    background:var(--cream);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:18px 20px;
+    margin-bottom:20px;
+    flex-wrap:wrap;
+  }
+  .pill-visual .pv-label{
+    font-family:var(--mono);
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:0.06em;
+    color:var(--text-mute);
+    min-width:120px;
+  }
+  .pill-row{ display:flex; gap:8px; flex-wrap:wrap; align-items:center; flex:1; }
+  .pill-unit{
+    width:34px;height:34px;
+    border-radius:50%;
+    border:2px solid var(--moss-dark);
+    position:relative;
+    overflow:hidden;
+    background:var(--parchment-2);
+  }
+  .pill-unit::after{
+    content:"";
+    position:absolute;
+    left:50%;top:6px;bottom:6px;
+    width:1.5px;
+    background:var(--moss-dark);
+    opacity:0.6;
+  }
+  .pill-unit .fill{
+    position:absolute; left:0; top:0; bottom:0;
+    background:var(--moss);
+  }
+  .pill-note{
+    font-family:var(--mono);
+    font-size:13px;
+    color:var(--ink);
+  }
+
+  .note-box{
+    font-size:13.5px;
+    color:var(--text-mute);
+    background:var(--cream);
+    border-left:3px solid var(--moss-dark);
+    padding:12px 16px;
+    border-radius:6px;
+    margin-bottom:14px;
+  }
+  .caution-box{
+    font-size:13.5px;
+    color:var(--rust-dark);
+    background:#fbe9d8;
+    border-left:3px solid var(--rust);
+    padding:12px 16px;
+    border-radius:6px;
+  }
+
+  .empty-state{
+    color:var(--text-mute);
+    font-size:14px;
+    padding:18px 0 4px;
+  }
+
+  /* locked specialist modal-ish inline card */
+  .locked-note{
+    display:none;
+    margin-top:16px;
+    background:#fbe9d8;
+    border:1px solid var(--rust);
+    border-radius:10px;
+    padding:16px 18px;
+    color:var(--rust-dark);
+    font-size:14px;
+  }
+  .locked-note.show{ display:block; }
+  .locked-note strong{ display:block; margin-bottom:6px; font-family:var(--serif); font-size:16px; color:var(--rust-dark); }
+
+  footer{
+    max-width:1040px;
+    margin:0 auto;
+    padding:20px 24px 70px;
+    color:#9db09c;
+    font-size:12.5px;
+  }
+  footer .sources{ margin-top:10px; line-height:1.9; }
+  footer a{ color:#c9dbc7; }
+  .disclaimer-full{
+    border-top:1px solid #2c4432;
+    margin-top:26px;
+    padding-top:20px;
+    font-size:12.5px;
+    color:#8fa48e;
+  }
+</style>
+</head>
+<body>
+
+<div class="notice">⚠ เครื่องมือนี้เพื่อการศึกษา/อ้างอิงเท่านั้น — ไม่ใช่คำสั่งแพทย์ กรุณาปรึกษาแพทย์หรือเภสัชกรก่อนใช้ยาเสมอ</div>
+
+<header class="hero">
+  <div class="eyebrow">Dose Atlas · Praziquantel 600 มก./เม็ด</div>
+  <h1>คำนวณขนาดยา<br><em>พราซิควอนเทล</em> ตามน้ำหนักตัว</h1>
+  <p class="lede">กรอกน้ำหนักตัว เลือกชนิดพยาธิจากแผ่นตัวอย่างด้านล่าง แล้วดูขนาดยาและจำนวนเม็ดที่คำนวณจากสูตรมาตรฐานที่ใช้ในไทยและงานวิจัยที่เกี่ยวข้อง</p>
+  <svg class="hero-figure" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M60 8C40 20 24 40 24 62c0 22 16 40 36 40s36-18 36-40C96 40 80 20 60 8Z" stroke="currentColor" stroke-width="2"/>
+    <circle cx="48" cy="55" r="4" stroke="currentColor" stroke-width="2"/>
+    <circle cx="72" cy="55" r="4" stroke="currentColor" stroke-width="2"/>
+    <path d="M60 65v28M50 78h20M52 90h16" stroke="currentColor" stroke-width="2"/>
+  </svg>
+</header>
+
+<section id="weight-section">
+  <div class="panel">
+    <span class="kicker">ขั้นตอนที่ 1</span>
+    <h2>น้ำหนักตัวผู้ป่วย</h2>
+    <p class="section-sub">ลากแถบเลื่อน หรือพิมพ์ตัวเลขน้ำหนักเป็นกิโลกรัม</p>
+
+    <div class="weight-row">
+      <div class="weight-readout" id="weightReadout">60<span class="unit">กก.</span></div>
+      <div class="weight-controls">
+        <input type="range" id="weightSlider" min="5" max="150" step="1" value="60">
+        <div class="weight-scale"><span>5 กก.</span><span>150 กก.</span></div>
+      </div>
+      <div class="weight-number">
+        <button type="button" id="minusBtn" aria-label="ลดน้ำหนัก">−</button>
+        <input type="number" id="weightInput" min="5" max="150" step="0.5" value="60">
+        <button type="button" id="plusBtn" aria-label="เพิ่มน้ำหนัก">+</button>
+      </div>
+    </div>
+    <div class="child-warning" id="childWarning">
+      น้ำหนักนี้ใกล้เคียงเด็กเล็ก (อายุน้อยกว่า ~4 ปี) — ความปลอดภัยของพราซิควอนเทลในเด็กกลุ่มนี้ยังมีข้อมูลจำกัด ควรให้กุมารแพทย์เป็นผู้พิจารณาสั่งยาโดยตรง
+    </div>
+  </div>
+</section>
+
+<section id="parasite-section">
+  <div class="panel">
+    <span class="kicker">ขั้นตอนที่ 2</span>
+    <h2>เลือกชนิดพยาธิ</h2>
+    <p class="section-sub">แผ่นตัวอย่างพยาธิที่พราซิควอนเทลครอบคลุม — แตะเพื่อเลือกชนิดที่ต้องการคำนวณ</p>
+
+    <div class="plate-grid" id="plateGrid"></div>
+
+    <div class="locked-note" id="lockedNote">
+      <strong>ซิสติเซอร์โคซิส / พยาธิตืดหมูขึ้นสมอง (Neurocysticercosis)</strong>
+      ภาวะนี้ต้องคำนวณขนาดยาและระยะเวลาโดยแพทย์เฉพาะทางเท่านั้น เนื่องจากขนาดยาสูงและนานกว่ากลุ่มอื่นมาก และอาจกระตุ้นให้เกิดอาการทางสมองรุนแรงขึ้นระหว่างการรักษา จำเป็นต้องนอนโรงพยาบาลเพื่อเฝ้าระวังอาการ เครื่องมือนี้จึงไม่แสดงตัวเลขคำนวณสำหรับภาวะนี้ กรุณาพบแพทย์อายุรกรรมประสาทหรืออายุรแพทย์โรคติดเชื้อโดยตรง
+    </div>
+  </div>
+</section>
+
+<section id="result-section">
+  <div class="panel">
+    <span class="kicker">ผลลัพธ์</span>
+    <h2>ขนาดยาที่คำนวณได้</h2>
+    <p class="section-sub" id="resultSub">เลือกชนิดพยาธิด้านบนเพื่อดูผลการคำนวณ</p>
+
+    <div class="empty-state" id="emptyState">ยังไม่ได้เลือกชนิดพยาธิ — แตะแผ่นตัวอย่างด้านบนเพื่อเริ่มคำนวณ</div>
+
+    <div class="result" id="resultBlock">
+      <div class="result-head">
+        <div>
+          <h3 id="rName">—</h3>
+          <div class="lat" id="rLatin">—</div>
+        </div>
+        <div class="regimen-chip" id="rChip">—</div>
+      </div>
+
+      <div class="stat-grid">
+        <div class="stat">
+          <span class="label">ขนาดยา/มื้อ</span>
+          <div class="value" id="rMgDose">0 <small>มก.</small></div>
+        </div>
+        <div class="stat">
+          <span class="label">เม็ดยา/มื้อ</span>
+          <div class="value" id="rTabDose">0 <small>เม็ด</small></div>
+        </div>
+        <div class="stat">
+          <span class="label">มื้อ/วัน</span>
+          <div class="value" id="rPerDay">0</div>
+        </div>
+        <div class="stat">
+          <span class="label">ระยะเวลา</span>
+          <div class="value" id="rDays">0 <small>วัน</small></div>
+        </div>
+        <div class="stat">
+          <span class="label">รวมทั้งคอร์ส</span>
+          <div class="value" id="rTotalTab">0 <small>เม็ด</small></div>
+        </div>
+      </div>
+
+      <div class="pill-visual">
+        <span class="pv-label">เม็ดยาต่อมื้อ</span>
+        <div class="pill-row" id="pillRow"></div>
+        <span class="pill-note" id="pillNote"></span>
+      </div>
+
+      <div class="note-box" id="rNote">—</div>
+      <div class="caution-box" id="rCaution" style="display:none;"></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div>สร้างขึ้นเพื่อการศึกษา อ้างอิงจากขนาดยามาตรฐานที่ใช้ในเวชปฏิบัติของไทยและองค์การอนามัยโลก ยาพราซิควอนเทลเป็นยาควบคุม ต้องได้รับตามใบสั่งแพทย์หรือคำแนะนำของเภสัชกรเท่านั้น ห้ามใช้ในผู้ป่วยที่มีพยาธิตืดหมูขึ้นตา และควรอยู่ในการดูแลของแพทย์หากสงสัยพยาธิตืดหมูขึ้นสมอง</div>
+  <div class="disclaimer-full">
+    ⚠ ข้อมูลในเครื่องมือนี้ไม่ใช่คำวินิจฉัยหรือคำสั่งการรักษา ผู้ป่วยแต่ละรายอาจมีข้อบ่งชี้ ข้อห้ามใช้ หรือภาวะร่วมที่ต้องปรับขนาดยาแตกต่างกัน เช่น โรคตับ โรคไต การตั้งครรภ์/ให้นมบุตร หรือการใช้ยาอื่นร่วม กรุณาปรึกษาแพทย์หรือเภสัชกรก่อนใช้ยาทุกครั้ง
+  </div>
+</footer>
+
+<script>
+(function(){
+  // ---- specimen icons (line-art SVG) ----
+  const ICONS = {
+    fluke: `<svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M32 6C18 14 10 26 10 38c0 12 10 20 22 20s22-8 22-20C54 26 46 14 32 6Z" stroke="currentColor" stroke-width="2.4"/><circle cx="25" cy="30" r="3" stroke="currentColor" stroke-width="2"/><circle cx="39" cy="30" r="3" stroke="currentColor" stroke-width="2"/><path d="M32 38v14M26 46h12" stroke="currentColor" stroke-width="2"/></svg>`,
+    bloodfluke: `<svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M32 6c-4 8-14 12-14 24 0 9 6 16 14 16s14-7 14-16c0-12-10-16-14-24Z" stroke="currentColor" stroke-width="2.4"/><path d="M24 40c-4 4-8 6-8 12M40 40c4 4 8 6 8 12" stroke="currentColor" stroke-width="2.2"/><circle cx="32" cy="24" r="2.6" stroke="currentColor" stroke-width="2"/></svg>`,
+    tapeworm: `<svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="14" cy="16" r="6" stroke="currentColor" stroke-width="2.2"/><path d="M18 20c8 6 4 12 12 16s4 10 12 14 6 8 8 10" stroke="currentColor" stroke-width="2.2"/><path d="M22 18l4 6M28 26l4 6M35 33l4 6M42 41l4 6" stroke="currentColor" stroke-width="1.6"/></svg>`
+  };
+
+  // ---- regimen data ----
+  // mgPerKgPerDose: mg/kg for ONE administration
+  // dosesPerDay: number of administrations per day
+  // days: length of course
+  const REGIMENS = [
+    {
+      id:'opisthorchis', plate:'I', icon:'fluke',
+      name:'พยาธิใบไม้ตับ', latin:'Opisthorchis viverrini / Clonorchis sinensis',
+      tag:'พบมากในไทย', mgPerKgPerDose:25, dosesPerDay:3, days:1,
+      note:'สูตรมาตรฐานที่ใช้รักษาพยาธิใบไม้ตับในไทย: 25 มก./กก. วันละ 3 มื้อ (เช้า–กลางวัน–เย็น) นาน 1 วัน (รวม 75 มก./กก./วัน) หลีกเลี่ยงการกินปลาน้ำจืดดิบหรือสุกๆ ดิบๆ ซ้ำหลังการรักษา'
+    },
+    {
+      id:'schisto_asia', plate:'II', icon:'bloodfluke',
+      name:'พยาธิใบไม้เลือด (สายพันธุ์เอเชีย)', latin:'Schistosoma mekongi / S. japonicum',
+      tag:'ลุ่มน้ำโขง', mgPerKgPerDose:20, dosesPerDay:3, days:1,
+      note:'แนวทางทางเลือก: 30 มก./กก. วันละ 2 มื้อ ห่างกัน 4 ชั่วโมง ให้ผลใกล้เคียงกัน สำหรับ mass treatment มักใช้ 40 มก./กก. ครั้งเดียว'
+    },
+    {
+      id:'schisto_other', plate:'III', icon:'bloodfluke',
+      name:'พยาธิใบไม้เลือด (ชนิดอื่น)', latin:'S. haematobium / S. mansoni / S. intercalatum',
+      tag:'ทั่วไป', mgPerKgPerDose:40, dosesPerDay:1, days:1,
+      note:'ให้ยาครั้งเดียว หรือแบ่งเป็น 20 มก./กก. 2 มื้อ ห่างกัน 4 ชั่วโมงในวันเดียวกัน'
+    },
+    {
+      id:'taenia', plate:'IV', icon:'tapeworm',
+      name:'พยาธิตัวตืด', latin:'Taenia saginata / T. solium / Diphyllobothrium latum',
+      tag:'ตืดวัว/หมู/ปลา', mgPerKgPerDose:10, dosesPerDay:1, days:1,
+      note:'ช่วงขนาดยาที่ใช้คือ 5–10 มก./กก. ครั้งเดียว เครื่องมือนี้คำนวณที่ปลายบนของช่วง (10 มก./กก.) แพทย์อาจเลือกขนาดต่ำกว่านี้ได้'
+    },
+    {
+      id:'hymenolepis', plate:'V', icon:'tapeworm',
+      name:'พยาธิตืดแคระ', latin:'Hymenolepis nana',
+      tag:'พบในเด็ก', mgPerKgPerDose:25, dosesPerDay:1, days:1,
+      note:'ช่วงขนาดยาที่ใช้คือ 15–25 มก./กก. ครั้งเดียว เครื่องมือนี้คำนวณที่ปลายบนของช่วง (25 มก./กก.)'
+    },
+    {
+      id:'lung_intestinal', plate:'VI', icon:'fluke',
+      name:'พยาธิใบไม้ปอด/ลำไส้', latin:'Paragonimus westermani / Fasciolopsis buski / Heterophyes heterophyes',
+      tag:'ปอด/ลำไส้', mgPerKgPerDose:25, dosesPerDay:3, days:2,
+      note:'25 มก./กก. วันละ 3 มื้อ โดยทั่วไปให้นาน 2–3 วันขึ้นกับความรุนแรงของโรค เครื่องมือนี้คำนวณที่ 2 วัน'
+    },
+    {
+      id:'neurocysticercosis', plate:'VII', icon:'tapeworm',
+      name:'ซิสติเซอร์โคซิส / พยาธิตืดหมูขึ้นสมอง', latin:'Neurocysticercosis (T. solium larvae)',
+      tag:'ต้องพบแพทย์เฉพาะทาง', locked:true
+    }
+  ];
+
+  const TABLET_MG = 600;
+
+  let weightKg = 60;
+  let selectedId = null;
+
+  const plateGrid = document.getElementById('plateGrid');
+  const weightSlider = document.getElementById('weightSlider');
+  const weightInput = document.getElementById('weightInput');
+  const weightReadout = document.getElementById('weightReadout');
+  const childWarning = document.getElementById('childWarning');
+  const lockedNote = document.getElementById('lockedNote');
+  const emptyState = document.getElementById('emptyState');
+  const resultBlock = document.getElementById('resultBlock');
+  const resultSub = document.getElementById('resultSub');
+
+  // build specimen plates
+  REGIMENS.forEach(r => {
+    const el = document.createElement('button');
+    el.type = 'button';
+    el.className = 'plate' + (r.locked ? ' locked' : '');
+    el.dataset.id = r.id;
+    el.innerHTML = `
+      <div class="plate-num">PLATE ${r.plate}</div>
+      <div class="plate-icon">${ICONS[r.icon]}</div>
+      <div class="plate-name">${r.name}</div>
+      <div class="plate-latin">${r.latin}</div>
+      <span class="plate-tag">${r.tag}</span>
+    `;
+    el.addEventListener('click', () => selectRegimen(r.id));
+    plateGrid.appendChild(el);
+  });
+
+  function roundToHalf(n){ return Math.round(n * 2) / 2; }
+
+  function updateWeight(v){
+    v = Math.min(150, Math.max(5, v));
+    weightKg = v;
+    weightSlider.value = v;
+    weightInput.value = v;
+    weightReadout.innerHTML = v + '<span class="unit">กก.</span>';
+    childWarning.classList.toggle('show', v > 0 && v <= 18);
+    if(selectedId) renderResult(selectedId);
+  }
+
+  weightSlider.addEventListener('input', e => updateWeight(parseFloat(e.target.value)));
+  weightInput.addEventListener('input', e => {
+    const v = parseFloat(e.target.value);
+    if(!isNaN(v)) updateWeight(v);
+  });
+  document.getElementById('minusBtn').addEventListener('click', () => updateWeight(weightKg - 1));
+  document.getElementById('plusBtn').addEventListener('click', () => updateWeight(weightKg + 1));
+
+  function selectRegimen(id){
+    const r = REGIMENS.find(x => x.id === id);
+    document.querySelectorAll('.plate').forEach(p => p.classList.toggle('active', p.dataset.id === id));
+
+    if(r.locked){
+      selectedId = null;
+      lockedNote.classList.add('show');
+      emptyState.style.display = 'none';
+      resultBlock.classList.remove('show');
+      resultSub.textContent = 'ภาวะนี้ต้องให้แพทย์เฉพาะทางเป็นผู้กำหนดขนาดยา';
+      return;
+    }
+    lockedNote.classList.remove('show');
+    selectedId = id;
+    renderResult(id);
+  }
+
+  function renderResult(id){
+    const r = REGIMENS.find(x => x.id === id);
+    if(!r || r.locked) return;
+
+    emptyState.style.display = 'none';
+    resultBlock.classList.add('show');
+    resultSub.textContent = 'คำนวณจากน้ำหนัก ' + weightKg + ' กก. — ปรับน้ำหนักด้านบนเพื่ออัปเดตอัตโนมัติ';
+
+    const mgPerDose = weightKg * r.mgPerKgPerDose;
+    const rawTabPerDose = mgPerDose / TABLET_MG;
+    const tabPerDose = roundToHalf(rawTabPerDose);
+    const totalTabCourse = roundToHalf(tabPerDose * r.dosesPerDay * r.days);
+    const deliveredMgPerDose = tabPerDose * TABLET_MG;
+
+    document.getElementById('rName').textContent = r.name;
+    document.getElementById('rLatin').textContent = r.latin;
+    document.getElementById('rChip').textContent = r.mgPerKgPerDose + ' มก./กก./มื้อ × ' + r.dosesPerDay + ' มื้อ/วัน × ' + r.days + ' วัน';
+
+    document.getElementById('rMgDose').innerHTML = Math.round(mgPerDose) + ' <small>มก.</small>';
+    document.getElementById('rTabDose').innerHTML = formatTablets(tabPerDose) + ' <small>เม็ด</small>';
+    document.getElementById('rPerDay').textContent = r.dosesPerDay + ' ครั้ง';
+    document.getElementById('rDays').innerHTML = r.days + ' <small>วัน</small>';
+    document.getElementById('rTotalTab').innerHTML = formatTablets(totalTabCourse) + ' <small>เม็ด</small>';
+
+    // pill visualization
+    const pillRow = document.getElementById('pillRow');
+    pillRow.innerHTML = '';
+    const fullPills = Math.floor(tabPerDose);
+    const hasHalf = (tabPerDose - fullPills) >= 0.5;
+    for(let i=0;i<fullPills;i++){
+      pillRow.appendChild(makePill(100));
+    }
+    if(hasHalf){
+      pillRow.appendChild(makePill(50));
+    }
+    if(fullPills === 0 && !hasHalf){
+      pillRow.appendChild(makePill(0));
+    }
+    document.getElementById('pillNote').textContent =
+      formatTablets(tabPerDose) + ' เม็ด ≈ ' + Math.round(deliveredMgPerDose) + ' มก. (เป้าหมาย ' + Math.round(mgPerDose) + ' มก.)';
+
+    document.getElementById('rNote').textContent = r.note;
+
+    const caution = document.getElementById('rCaution');
+    if(weightKg <= 18){
+      caution.style.display = 'block';
+      caution.textContent = 'น้ำหนักนี้ใกล้เคียงเด็กเล็ก — ควรให้กุมารแพทย์เป็นผู้พิจารณาสั่งยาโดยตรง ไม่แนะนำให้คำนวณใช้เองในเด็กเล็ก';
+    } else {
+      caution.style.display = 'none';
+    }
+  }
+
+  function formatTablets(n){
+    // show as fraction-friendly string
+    if(Number.isInteger(n)) return n.toString();
+    return n.toFixed(1).replace(/\.0$/, '');
+  }
+
+  function makePill(fillPct){
+    const d = document.createElement('div');
+    d.className = 'pill-unit';
+    const fill = document.createElement('div');
+    fill.className = 'fill';
+    fill.style.width = fillPct + '%';
+    d.appendChild(fill);
+    return d;
+  }
+
+  updateWeight(60);
+})();
+</script>
+</body>
+</html>
